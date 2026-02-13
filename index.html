@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Message For You ❤️</title>
+
+<style>
+
+body {
+    margin: 0;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* envelope screen */
+#envelopeScreen {
+    text-align: center;
+}
+
+.envelope {
+    font-size: 80px;
+    cursor: pointer;
+    animation: bounce 1.5s infinite;
+}
+
+@keyframes bounce {
+    50% { transform: translateY(-10px); }
+}
+
+/* main screen */
+#mainScreen {
+    display: none;
+    text-align: center;
+    padding: 20px;
+}
+
+.text {
+    font-size: clamp(20px, 5vw, 32px);
+    opacity: 0;
+    transition: opacity 1.5s;
+}
+
+.show {
+    opacity: 1;
+}
+
+#proposal {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 1.5s;
+}
+
+#proposal.show {
+    opacity: 1;
+    transform: scale(1);
+}
+
+button {
+    padding: 12px 25px;
+    margin: 10px;
+    font-size: clamp(16px, 4vw, 20px);
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+}
+
+#yes {
+    background: #4CAF50;
+    color: white;
+}
+
+#no {
+    background: #f44336;
+    color: white;
+    position: relative;
+}
+
+/* love screen */
+#loveScreen {
+    display: none;
+    position: absolute;
+    text-align: center;
+    font-size: clamp(30px, 8vw, 60px);
+    animation: fadeIn 2s;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+}
+
+/* hearts */
+.heart {
+    position: absolute;
+    bottom: -50px;
+    animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+    to {
+        transform: translateY(-110vh);
+        opacity: 0;
+    }
+}
+
+/* fireworks canvas */
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<!-- Envelope Screen -->
+<div id="envelopeScreen">
+
+<div class="envelope" onclick="openEnvelope()">💌</div>
+
+<h2>Tap to open</h2>
+
+</div>
+
+
+<!-- Main Screen -->
+<div id="mainScreen">
+
+<div id="line1" class="text"></div>
+<div id="line2" class="text"></div>
+
+<div id="proposal">
+
+<h1>Will you be my Valentine? ❤️</h1>
+
+<button id="yes" onclick="sayYes()">Yes 💖</button>
+<button id="no" onclick="moveNo()">No 😢</button>
+
+</div>
+
+</div>
+
+
+<!-- Final Love Screen -->
+<div id="loveScreen">
+
+I Love You ❤️
+
+<br><br>
+
+You mean everything to me ✨
+
+</div>
+
+
+<script>
+
+// open envelope
+function openEnvelope() {
+
+document.getElementById("envelopeScreen").style.display = "none";
+
+document.getElementById("mainScreen").style.display = "block";
+
+startSequence();
+
+startHearts();
+
+}
+
+
+// typewriter
+function typeWriter(element, text, speed, callback) {
+
+let i = 0;
+
+element.classList.add("show");
+
+function typing() {
+
+if (i < text.length) {
+
+element.innerHTML += text.charAt(i);
+
+i++;
+
+setTimeout(typing, speed);
+
+}
+
+else if(callback) callback();
+
+}
+
+typing();
+
+}
+
+
+// sequence
+function startSequence() {
+
+typeWriter(
+document.getElementById("line1"),
+"I have something important to tell you...",
+50,
+() => {
+
+setTimeout(() => {
+
+typeWriter(
+document.getElementById("line2"),
+"Something that comes straight from my heart ❤️",
+50,
+() => {
+
+setTimeout(() => {
+
+document.getElementById("proposal")
+.classList.add("show");
+
+}, 1000);
+
+});
+
+}, 800);
+
+});
+
+}
+
+
+// move no button
+function moveNo() {
+
+const btn = document.getElementById("no");
+
+const x = Math.random() * 200 - 100;
+const y = Math.random() * 150 - 75;
+
+btn.style.transform =
+`translate(${x}px, ${y}px)`;
+
+}
+
+
+// floating hearts
+function startHearts() {
+
+setInterval(() => {
+
+const heart = document.createElement("div");
+
+heart.className = "heart";
+
+heart.innerHTML = "❤️";
+
+heart.style.left = Math.random()*100+"vw";
+
+heart.style.fontSize =
+(Math.random()*20+15)+"px";
+
+heart.style.animationDuration =
+(Math.random()*3+3)+"s";
+
+document.body.appendChild(heart);
+
+setTimeout(()=>heart.remove(),6000);
+
+}, 400);
+
+}
+
+
+// FIREWORKS
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+function createFirework() {
+
+for(let i=0;i<100;i++) {
+
+particles.push({
+
+x: canvas.width/2,
+y: canvas.height/2,
+vx: (Math.random()-0.5)*6,
+vy: (Math.random()-0.5)*6,
+life: 100
+
+});
+
+}
+
+}
+
+function updateFireworks() {
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach((p,index)=>{
+
+p.x+=p.vx;
+p.y+=p.vy;
+p.life--;
+
+ctx.fillStyle="white";
+ctx.fillRect(p.x,p.y,3,3);
+
+if(p.life<=0) particles.splice(index,1);
+
+});
+
+requestAnimationFrame(updateFireworks);
+
+}
+
+updateFireworks();
+
+
+// yes clicked
+function sayYes() {
+
+createFirework();
+
+document.getElementById("mainScreen").style.display="none";
+
+document.getElementById("loveScreen").style.display="block";
+
+}
+
+</script>
+
+</body>
+</html>
